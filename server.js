@@ -252,24 +252,26 @@ const [homeData, awayData, h2hData] =
 
 
 const sortLatest = matches =>
-  matches.sort((a, b) =>
+  [...matches].sort((a, b) =>
     new Date(b.fixture.date) - new Date(a.fixture.date)
   );
 
+const homeForm = getForm(
+  sortLatest(getResponse(homeData)),
+  homeId
+);
 
+const awayForm = getForm(
+  sortLatest(getResponse(awayData)),
+  awayId
+);
 
-
-
+const h2hMatches = sortLatest(getResponse(h2hData))
+  .filter(m =>
+    m.goals?.home != null &&
+    m.goals?.away != null
   )
   .slice(0, 10);
-
-
-    const homeForm = getForm(getResponse(homeData), homeId);
-    const awayForm = getForm(getResponse(awayData), awayId);
-
-    const h2hMatches = getResponse(h2hData).filter(m =>
-      m.goals?.home != null && m.goals?.away != null
-    );
 
     let homeWins = 0, awayWins = 0, draws = 0;
     let homeGoals = 0, awayGoals = 0;
