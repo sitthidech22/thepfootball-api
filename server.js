@@ -220,19 +220,59 @@ app.get("/api/analyze", async (req, res) => {
     const homeId = fixture.teams.home.id;
     const awayId = fixture.teams.away.id;
 
-    const [homeData, awayData, h2hData] =
-      await Promise.all([
-        footballGet("/fixtures", {
-          team: homeId, last: 10, status: "FT"
-        }),
-        footballGet("/fixtures", {
-          team: awayId, last: 10, status: "FT"
-        }),
-        footballGet("/fixtures/headtohead", {
-          h2h: `${homeId}-${awayId}`,
-          last: 10
-        })
-      ]);
+    
+const matchDate = (fixture.fixture?.date || new Date().toISOString()).slice(0, 10);
+
+const toDate = matchDate;
+
+const fromDate = new Date(
+  Date.parse(`${toDate}T00:00:00Z`) - 365 * 86400000
+).toISOString().slice(0, 10);
+
+const h2hFromDate = new Date(
+  Date.parse(`${toDate}T00:00:00Z`) - 1825 * 86400000
+).toISOString().slice(0, 10);
+
+const [homeData, awayData, h2hData] = await Promise.all([
+  footballGet("/fixtures", {
+    team: homeId,
+    from: fromDate,
+    to: toDate
+  }),
+  footballGet("/fixtures", {
+    team: awayId,
+    from: fromDate,
+    to: toDate
+  }),
+  footballGet("/fixtures/headtohead", {
+    h2h: `${homeId}-${awayId}`,
+    from: h2hFromDate,
+    to: toDate
+  })
+]);
+
+const sortLatest = matches =>
+  matches.sort((a, b) =>
+    new Date(b.fixture.date) - new Date(a.fixture.date)
+  );
+
+const homeForm = getForm(
+  sortLatest(getResponse(homeData)),
+  homeId
+);
+
+const awayForm = getForm(
+  sortLatest(getResponse(awayData)),
+  awayId
+);
+
+const h2hMatches = sortLatest(getResponse(h2hData))
+  .filter(m =>
+    m.goals?.home != null &&
+    m.goals?.away != null
+  )
+  .slice(0, 10);
+
 
     const homeForm = getForm(getResponse(homeData), homeId);
     const awayForm = getForm(getResponse(awayData), awayId);
