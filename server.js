@@ -219,7 +219,7 @@ app.get("/api/analyze", async (req, res) => {
 
     const homeId = fixture.teams.home.id;
     const awayId = fixture.teams.away.id;
-
+const season = fixture.league.season;
     
 
 const matchDate = new Date(fixture.fixture.date);
@@ -229,26 +229,32 @@ const startDate = new Date(matchDate);
 startDate.setDate(startDate.getDate() - 365);
 const fromDate = startDate.toISOString().slice(0, 10);
 
+      
 const [homeData, awayData, h2hData] =
   await Promise.all([
     footballGet("/fixtures", {
       team: homeId,
+      season: season,
       from: fromDate,
       to: toDate,
       status: "FT"
     }),
     footballGet("/fixtures", {
       team: awayId,
+      season: season,
       from: fromDate,
       to: toDate,
       status: "FT"
     }),
     footballGet("/fixtures/headtohead", {
       h2h: `${homeId}-${awayId}`,
+      season: season,
       from: fromDate,
       to: toDate
     })
   ]);
+
+      
 
 
 const sortLatest = matches =>
