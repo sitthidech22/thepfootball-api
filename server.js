@@ -140,13 +140,32 @@ function createModel(homeForm, awayForm, h2h) {
   const awayConceded = awayForm.played
     ? awayForm.goalsAgainst / awayForm.played : 1.2;
 
-  const lambdaHome = Math.max(0.2, Math.min(3.5,
-    (homeScored * 0.55 + awayConceded * 0.45) * 1.10
-  ));
+  
+const h2hWeight = h2h?.played
+  ? Math.min(0.15, h2h.played * 0.015)
+  : 0;
 
-  const lambdaAway = Math.max(0.2, Math.min(3.5,
-    awayScored * 0.55 + homeConceded * 0.45
-  ));
+const h2hHomeAvg = h2h?.played
+  ? h2h.homeGoals / h2h.played
+  : 0;
+
+const h2hAwayAvg = h2h?.played
+  ? h2h.awayGoals / h2h.played
+  : 0;
+
+const homeBase = homeScored * 0.55 + awayConceded * 0.45;
+const awayBase = awayScored * 0.55 + homeConceded * 0.45;
+
+const lambdaHome = Math.max(0.2, Math.min(3.5,
+  (homeBase * (1 - h2hWeight) +
+   h2hHomeAvg * h2hWeight) * 1.10
+));
+
+const lambdaAway = Math.max(0.2, Math.min(3.5,
+  awayBase * (1 - h2hWeight) +
+  h2hAwayAvg * h2hWeight
+));
+
 
   const scores = [];
 
