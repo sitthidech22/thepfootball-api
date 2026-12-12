@@ -238,7 +238,18 @@ app.get("/api/analyze", async (req, res) => {
 
     const homeId = fixture.teams.home.id;
     const awayId = fixture.teams.away.id;
-const season = fixture.league.season;
+const season = Number(fixture.league.season);
+
+const allowedSeasons = [2022, 2023, 2024];
+
+if (!allowedSeasons.includes(season)) {
+  return res.status(400).json({
+    error: "Season not available for free plan",
+    fixtureSeason: season,
+    allowedSeasons,
+    message: "Please select a fixture from 2022-2024"
+  });
+}
     
 
 const matchDate = new Date(fixture.fixture.date);
