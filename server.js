@@ -221,17 +221,34 @@ app.get("/api/analyze", async (req, res) => {
     const awayId = fixture.teams.away.id;
 
     
-const matchDate = (fixture.fixture?.date || new Date().toISOString()).slice(0, 10);
+const matchDate = new Date(fixture.fixture.date);
+const to = matchDate.toISOString().slice(0, 10);
 
-const toDate = matchDate;
+const fromDate = new Date(matchDate);
+fromDate.setDate(fromDate.getDate() - 365);
+const from = fromDate.toISOString().slice(0, 10);
 
-const fromDate = new Date(
-  Date.parse(`${toDate}T00:00:00Z`) - 365 * 86400000
-).toISOString().slice(0, 10);
+const [homeData, awayData, h2hData] =
+  await Promise.all([
+    footballGet("/fixtures", {
+      team: homeId,
+      from,
+      to,
+      status: "FT"
+    }),
+    footballGet("/fixtures", {
+      team: awayId,
+      from,
+      to,
+      status: "FT"
+    }),
+    footballGet("/fixtures/headtohead", {
+      h2h: `${homeId}-${awayId}`,
+      from,
+      to
+    })
+  ]);
 
-const h2hFromDate = new Date(
-  Date.parse(`${toDate}T00:00:00Z`) - 1825 * 86400000
-).toISOString().slice(0, 10);
 
 const [homeData, awayData, h2hData] = await Promise.all([
   footballGet("/fixtures", {
