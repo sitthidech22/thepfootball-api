@@ -256,20 +256,10 @@ const sortLatest = matches =>
     new Date(b.fixture.date) - new Date(a.fixture.date)
   );
 
-const homeForm = getForm(
-  sortLatest(getResponse(homeData)),
-  homeId
-);
 
-const awayForm = getForm(
-  sortLatest(getResponse(awayData)),
-  awayId
-);
 
-const h2hMatches = sortLatest(getResponse(h2hData))
-  .filter(m =>
-    m.goals?.home != null &&
-    m.goals?.away != null
+
+
   )
   .slice(0, 10);
 
